@@ -1,7 +1,7 @@
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import dotenv from "dotenv";
-import Client from "../models/ClientModel.js";
+import User from "../models/UserModel.js";
 
 dotenv.config();
 const SECRET_KEY = process.env.SECRET_KEY
@@ -10,29 +10,30 @@ class AuthController{
     
     async register(req, res){
         try{
-            const {name, email, password, tel} = req.body;
+            const {name, email, password, tel, role} = req.body;
 
             if(!name || !email || !password || !tel){
                 return res.status(403).json({ message: 'Faltan parámetros obligatorios.'})
             }
 
             //Verificamos que el usuario no este registrado.
-            const exists = await Client.findOne({email});
+            const exists = await User.findOne({email});
             if(exists){
                 return res.status(403).json({ message: 'El usuario ya se encuentra registrado.', data: {}})
             }
 
             const hashedPassword = await bcrypt.hash(password, 10);
 
-            const newClient = await Client.create({
-                name, email, password: hashedPassword
+            const newUser = await User.create({
+                name, email, password: hashedPassword, tel, role
             })
 
             const data = {
-                id: newClient._id,
-                name: newClient.name,
-                email: newClient.email,
-                tel: newClient.tel
+                id: newUser._id,
+                name: newUser.name,
+                email: newUser.email,
+                tel: newUser.tel,
+                role: newUser.role
             }
 
             res.status(201).json({
@@ -55,25 +56,22 @@ class AuthController{
                 return res.status(403).json({ message: 'Faltan parámetros obligatorios.'})
             }
 
-            const client = await Client.findOne({email});
-            if(!client){
+            const user = await User.findOne({email});
+            if(!user){
                 return res.status(401).json({ message: 'Credenciales inválidas.'})
             }
 
-            const isValid = await bcrypt.compare(password, client.password);
+            const isValid = await bcrypt.compare(password, user.password);
             if(!isValid){
                 return res.status(401).json({ message: 'Credenciales inválidas.'})
             }
 
-            res.status(200).json({
-                message: 'success',
-                data: client
-            })
-
             //Generamos el token
             const payload = {
-                id: client._id,
-                email: client.email
+                id: user._id,
+                name: user.name,
+                email: user.email,
+                role:user.role
             }
 
             const token = jwt.sign(payload, SECRET_KEY, {expiresIn: '1h'});

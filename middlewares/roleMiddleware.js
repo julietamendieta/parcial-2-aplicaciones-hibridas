@@ -1,9 +1,19 @@
-const roleMiddleware = (req, res, next) => {
-        const role = req.user.role;
-        if (role !== 'admin') {
-            return res.status(403).json({ message: 'Acceso denegado. Token no proporcionado.' });
+const roleMiddleware = (...allowedRoles) => {
+    return (req, res, next) => {
+        if (!req.user || !req.user.role) {
+            return res.status(401).json({
+                message: 'Usuario no autenticado o rol no definido.'
+            });
         }
+
+        if (!allowedRoles.includes(req.user.role)) {
+            return res.status(403).json({
+                message: 'Acceso denegado. No tienes permisos para realizar esta acción.'
+            });
+        }
+
         next();
+    };
 };
 
 export default roleMiddleware;

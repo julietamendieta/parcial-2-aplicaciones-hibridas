@@ -1,7 +1,7 @@
 import mongoose from "mongoose";
 const Schema = mongoose.Schema;
 
-const ClientSchema = new Schema({
+const UserSchema = new Schema({
     name:{
         type: String,
         required: true,
@@ -23,11 +23,17 @@ const ClientSchema = new Schema({
         default: Date.now
     },
     tel:{
-        type: Number,
+        type: String,
+        trim: true,
         required: true
+    },
+    role:{
+            type: String,
+            enum: ['client', 'employee', 'admin'],
+            default: 'client'
     }
 });
 
-const Client = mongoose.model('client', ClientSchema);
+const User = mongoose.model('user', UserSchema);
 
-export default Client;
+export default User;

@@ -4,7 +4,7 @@ import Appointment from "../models/AppointmentModel.js";
 class LocationController{
     async getAll(req, res){
         try{
-            const locations = await Location.find().populate('appointment');
+            const locations = await Location.find();
 
             res.json({
                 message: 'success',
@@ -55,7 +55,9 @@ class LocationController{
                 
                 const filter = {location:locationid};
     
-                const appts = await Appointment.find(filter).populate(['client','employee']);
+                const appts = await Appointment.find(filter).populate({ path: 'client', select: '-password' })
+            .populate({ path: 'employee', select: '-password' }).populate('location')
+            .populate('service');
     
                 res.json({
                     message: 'success',

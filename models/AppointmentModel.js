@@ -11,12 +11,12 @@ const AppointmentSchema = new mongoose.Schema({
     },
     client: {
         type: mongoose.Schema.Types.ObjectId,
-        ref: 'client',
+        ref:'user',
         required: true
     },
     employee: {
         type: mongoose.Schema.Types.ObjectId,
-        ref: 'employee',
+        ref: 'user',
         required: true
     },
     location: {

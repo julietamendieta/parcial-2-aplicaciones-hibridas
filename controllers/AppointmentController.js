@@ -1,13 +1,14 @@
 import Appointment from "../models/AppointmentModel.js";
-import Employee from "../models/EmployeeModel.js";
-import Client from "../models/ClientModel.js";
-import Location from "../models/LocationModel.js";
-import Service from "../models/ServiceModel.js";
+import User from "../models/UserModel.js";
+
 
 class AppointmentController{
     async getAll(req, res){
         try{
-            const appointments = await Appointment.find().populate(['client','employee']);
+            const appointments = await Appointment.find().populate("client", "name email tel")
+    .populate("employee", "name email")
+    .populate("location", "name address")
+    .populate("service", "name price");
 
             res.json({
                 message: 'success',
@@ -24,7 +25,9 @@ class AppointmentController{
     async getById(req, res){
         try{
             const id = req.params.id;
-            const appointment = await Appointment.findById(id).populate(['client','employee']);
+            const appointment = await Appointment.findById(id).populate({ path: 'client', select: '-password' })
+            .populate({ path: 'employee', select: '-password' }).populate('location')
+            .populate('service');
             
             if(!appointment){
                 return res.status(404).json({
@@ -46,29 +49,29 @@ class AppointmentController{
 
     async create(req, res){
         try{
-            const {time, duration, client, employee} = req.body;
+            const {time, duration, client, employee, location, service} = req.body;
             
-            if( !time || !duration || !client || !employee){
+            if( !time || !duration || !client || !employee ||!location ||!service){
                 return res.status(403).send("Complete todos los campos obligatorios.")
             }
 
-            const employeeExists = await Employee.findById(employee);
+            const employeeExists = await User.findById(employee);
 
-            const clientExists = await Client.findById(client);
+            const clientExists = await User.findById(client);
 
-            if(!employeeExists){
+            if (!employeeExists || employeeExists.role !== 'employee') {
                 return res.status(404).json({
-                    message: 'No hay ningún empleado registrado con ese nombre.'
+                    message: 'No hay ningún empleado registrado con ese ID.'
                 });
             }
 
-            if(!clientExists){
+            if (!clientExists || clientExists.role !== 'client') {
                 return res.status(404).json({
-                    message: 'No hay ningún cliente registrado con ese nombre.'
+                    message: 'No hay ningún cliente registrado con ese ID.'
                 });
             }
 
-            const appointment = await Appointment.create({time, duration, client, employee});
+            const appointment = await Appointment.create({time, duration, client, employee, location, service});
             res.status(201).json({
                 message: 'success',
                 data: appointment

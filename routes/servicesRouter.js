@@ -10,8 +10,8 @@ const controller = new ServiceController();
 router.get('/', authMiddleware,controller.getAll);
 router.get('/:id', authMiddleware, controller.getByName);
 router.get('/:serviceid/appointment', authMiddleware, controller.getApptbyService);
-router.post('/', authMiddleware, roleMiddleware, controller.create);
-router.put('/:id', authMiddleware, roleMiddleware, controller.update);
-router.delete('/:id', authMiddleware, roleMiddleware, controller.delete);
+router.post('/', authMiddleware, roleMiddleware('admin'), controller.create);
+router.put('/:id', authMiddleware, roleMiddleware('admin'), controller.update);
+router.delete('/:id', authMiddleware, roleMiddleware('admin'), controller.delete);
 
 export default router;

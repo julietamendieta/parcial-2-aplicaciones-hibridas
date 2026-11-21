@@ -7,10 +7,10 @@ const router = Router();
 
 const controller = new AppointmentController();
 
-router.get('/', authMiddleware, roleMiddleware, controller.getAll);
-router.get('/:id', authMiddleware, roleMiddleware, controller.getById);
-router.post('/', authMiddleware, roleMiddleware, controller.create);
-router.put('/:id', authMiddleware, roleMiddleware, controller.update);
-router.delete('/:id', authMiddleware, roleMiddleware, controller.delete);
+router.get('/', authMiddleware, roleMiddleware('admin', 'employee'), controller.getAll);
+router.get('/:id', authMiddleware, roleMiddleware('admin', 'employee'), controller.getById);
+router.post('/', authMiddleware, roleMiddleware('admin', 'client'), controller.create);
+router.put('/:id', authMiddleware, roleMiddleware('admin'), controller.update);
+router.delete('/:id', authMiddleware, roleMiddleware('admin'), controller.delete);
 
 export default router;

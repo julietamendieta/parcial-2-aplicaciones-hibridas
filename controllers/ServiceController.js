@@ -1,10 +1,10 @@
-import Service from "../models/ServiceModel.js";
+import Service from "../models/ServicesModel.js";
 import Appointment from "../models/AppointmentModel.js";
 
 class ServiceController{
     async getAll(req, res){
         try{
-            const services = await Service.find().populate('appointment');
+            const services = await Service.find();
 
             res.json({
                 message: 'success',
@@ -55,7 +55,9 @@ class ServiceController{
                     
                     const filter = {service:serviceid};
         
-                    const appts = await Appointment.find(filter).populate(['client','employee']);
+                    const appts = await Appointment.find(filter).populate({ path: 'client', select: '-password' })
+            .populate({ path: 'employee', select: '-password' }).populate('location')
+            .populate('service');
         
                     res.json({
                         message: 'success',
