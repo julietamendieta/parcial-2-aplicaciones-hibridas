@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import Service from "../models/ServicesModel.js";
 import Appointment from "../models/AppointmentModel.js";
 
@@ -56,8 +57,8 @@ class ServiceController{
                     const filter = {service:serviceid};
         
                     const appts = await Appointment.find(filter).populate({ path: 'client', select: '-password' })
-            .populate({ path: 'employee', select: '-password' }).populate('location')
-            .populate('service');
+                    .populate({ path: 'employee', select: '-password' }).populate('location')
+                    .populate('service');
         
                     res.json({
                         message: 'success',
@@ -72,13 +73,13 @@ class ServiceController{
 
     async create(req, res){
         try{
-            const {name} = req.body;
+            const {name, description} = req.body;
 
-            if( !name ){
+            if( !name || !description ){
                 return res.status(403).send("Complete todos los campos obligatorios.")
             }
 
-            const service = await Service.create({name});
+            const service = await Service.create({name, description});
             res.status(201).json({
                 message: 'success',
                 data: service
@@ -94,12 +95,12 @@ class ServiceController{
     async update(req, res){
         try{
             const id = req.params.serviceId;
-            const {name} = req.body;
+            const {name, description} = req.body;
 
-            if( !name){
+            if( !name || !description){
                 return res.status(403).send("Complete todos los campos obligatorios.")
             }
-            const service = await Service.findByIdAndUpdate(id, {name}, {new: true, runValidators: true});
+            const service = await Service.findByIdAndUpdate(id, {name, description}, {new: true, runValidators: true});
 
             res.json({
                 message: 'success',
@@ -115,7 +116,14 @@ class ServiceController{
 
     async delete(req, res){
         try{
-            const id = req.params.serviceId;
+            const {id} = req.params;
+
+            if (!mongoose.Types.ObjectId.isValid(id)) {
+                return res.status(400).json({
+                    message: "El ID del servicio no es válido."
+                });
+            }
+
             const service = await Service.findByIdAndDelete(id);
 
             if(!service){

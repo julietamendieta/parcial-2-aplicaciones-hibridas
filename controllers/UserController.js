@@ -53,6 +53,15 @@ class UserController{
                 });
             }
 
+            const requesterId = String(req.user?._id || req.user?.id || '');
+            const requesterRole = req.user?.role;
+
+            if (requesterRole !== 'admin' && requesterId !== String(userid)) {
+                return res.status(403).json({
+                    message: 'Acceso denegado. Solo puedes consultar tus propios turnos.'
+                });
+            }
+
             const user = await User.findById(userid);
 
             if (!user) {
@@ -63,7 +72,9 @@ class UserController{
 
             let filter;
 
-            if (user.role === 'client') {
+            if (requesterRole === 'employee') {
+                filter = { employee: requesterId };
+            } else if (user.role === 'client') {
                 filter = { client: userid };
             } else if (user.role === 'employee') {
                 filter = { employee: userid };
@@ -156,7 +167,9 @@ class UserController{
         }
 
         if(!name || !email || !tel){
-            return res.status(400).send("Complete todos los campos obligatorios.");
+            return res.status(400).json({
+                message: 'Faltan parámetros obligatorios.'
+            });
         }
 
         const data = {

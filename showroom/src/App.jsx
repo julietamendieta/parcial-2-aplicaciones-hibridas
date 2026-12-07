@@ -12,6 +12,8 @@ import RoleRouter from './components/RoleRouter';
 import Admin from './pages/Admin';
 import Employee from './pages/Employee';
 import AccessDenied from './pages/AccessDenied';
+import Services from './pages/Services';
+import Locations from './pages/Locations';
 
 
 import Nav from './components/Nav';
@@ -31,6 +33,8 @@ function App() {
 
         <Route element={<ProtectedRoute/>}>
           <Route path='/perfil' element={<Profile/>}/>
+          <Route path='/services' element={<Services/>}/>
+          <Route path='/locations' element={<Locations/>}/>
           <Route path='/new-appointment' element={<NewAppointment/>}/>
           <Route element={<RoleRouter rolesPermitidos={['admin']}/>}>
             <Route path='/admin' element={<Admin/>}/>

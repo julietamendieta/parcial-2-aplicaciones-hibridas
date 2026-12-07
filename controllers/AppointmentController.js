@@ -5,10 +5,15 @@ import User from "../models/UserModel.js";
 class AppointmentController{
     async getAll(req, res){
         try{
-            const appointments = await Appointment.find().populate("client", "name email tel")
-    .populate("employee", "name email")
-    .populate("location", "name address")
-    .populate("service", "name price");
+            const filter = req.user?.role === 'employee'
+                ? { employee: req.user._id || req.user.id }
+                : {};
+
+            const appointments = await Appointment.find(filter)
+            .populate("client", "name email tel")
+            .populate("employee", "name email")
+            .populate("location", "name address")
+            .populate("service", "name");
 
             res.json({
                 message: 'success',
@@ -25,6 +30,7 @@ class AppointmentController{
     async getById(req, res){
         try{
             const id = req.params.id;
+
             const appointment = await Appointment.findById(id).populate({ path: 'client', select: '-password' })
             .populate({ path: 'employee', select: '-password' }).populate('location')
             .populate('service');
@@ -34,12 +40,20 @@ class AppointmentController{
                     message: 'No encontrado.',
                 });
             }
-            res.json({
+
+            const employeeId = String(appointment.employee?._id || appointment.employee || '');
+            const requesterId = String(req.user?._id || req.user?.id || '');
+
+            if (req.user?.role === 'employee' && employeeId !== requesterId) {
+                return res.status(403).json({
+                    message: 'Acceso denegado. Este turno no está asignado a ti.'
+                });
+            }
+
+            return res.json({
                 message: 'success',
                 data: appointment
-            });
-            
-
+            });    
         }catch(error){
             res.status(500).json({
                 message: 'Error al obtener el turno.'
@@ -52,7 +66,15 @@ class AppointmentController{
             const {time, duration, client, employee, location, service} = req.body;
             
             if( !time || !duration || !client || !employee ||!location ||!service){
-                return res.status(403).send("Complete todos los campos obligatorios.")
+                return res.status(400).json({
+                    message: 'Complete todos los campos obligatorios.'
+                })
+            }
+
+            if (duration <= 1 || duration > 4) {
+                return res.status(400).json({
+                    message: 'La duración debe ser de 1 hora como mínimo y de 4 horas como máximo.'
+                });
             }
 
             const employeeExists = await User.findById(employee);
@@ -87,12 +109,39 @@ class AppointmentController{
     async update(req, res){
         try{
             const id = req.params.id;
-            const {time, duration, client, employee} = req.body;
+            const {time, duration, client, employee, location, service} = req.body;
             
-            if( !time || !duration || !client || !employee){
-                return response.status(403).send("Complete todos los campos obligatorios.")
+            if( !time || !duration || !client || !employee ||!location ||!service){
+                return res.status(400).json({
+                    message: 'Complete todos los campos obligatorios.'
+                })
             }
-            const appointment = await Appointment.findByIdAndUpdate(id, {time, duration, client, employee}, {new: true, runValidators: true});
+
+            const employeeExists = await User.findById(employee);
+                if (!employeeExists || employeeExists.role !== "employee") {
+                    return res.status(404).json({
+                        message: "No hay ningún empleado registrado con ese ID."
+                    });
+                }
+
+                const clientExists = await User.findById(client);
+                if (!clientExists || clientExists.role !== "client") {
+                    return res.status(404).json({
+                        message: "No hay ningún cliente registrado con ese ID."
+                    });
+                }
+
+            const appointment = await Appointment.findByIdAndUpdate(id, {time, duration, client, employee, location, service}, {new: true, runValidators: true})
+            .populate("client", "name email tel")
+            .populate("employee", "name email")
+            .populate("location", "name address")
+            .populate("service", "name");
+
+            if (!appointment) {
+            return res.status(404).json({
+                message: "Turno no encontrado."
+            });
+        }
 
             res.json({
                 message: 'success',

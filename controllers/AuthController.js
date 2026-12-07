@@ -10,7 +10,7 @@ class AuthController{
     
     async register(req, res){
         try{
-            const {name, email, password, tel, role} = req.body;
+            const {name, email, password, tel} = req.body;
 
             if(!name || !email || !password || !tel){
                 return res.status(403).json({ message: 'Faltan parámetros obligatorios.'})
@@ -19,13 +19,13 @@ class AuthController{
             //Verificamos que el usuario no este registrado.
             const exists = await User.findOne({email});
             if(exists){
-                return res.status(403).json({ message: 'El usuario ya se encuentra registrado.', data: {}})
+                return res.status(409).json({ message: 'El usuario ya se encuentra registrado.', data: {}})
             }
 
             const hashedPassword = await bcrypt.hash(password, 10);
 
             const newUser = await User.create({
-                name, email, password: hashedPassword, tel, role
+                name, email, password: hashedPassword, tel, role: "client"
             })
 
             const data = {
@@ -43,7 +43,7 @@ class AuthController{
 
         }catch(error){
             return res.status(500).json({
-                message: error.message
+                message: "Error al registrar el usuario."
             })
         }
     }
@@ -53,7 +53,7 @@ class AuthController{
             const {email, password} = req.body;
 
             if(!email || !password){
-                return res.status(403).json({ message: 'Faltan parámetros obligatorios.'})
+                return res.status(400).json({ message: 'Faltan parámetros obligatorios.'})
             }
 
             const user = await User.findOne({email});
@@ -71,6 +71,7 @@ class AuthController{
                 id: user._id,
                 name: user.name,
                 email: user.email,
+                tel:user.tel,
                 role:user.role
             }
 
@@ -83,7 +84,7 @@ class AuthController{
 
         }catch(error){
             return res.status(500).json({
-                message: error.message
+                message: "Error al iniciar sesión."
             })
         }
     }

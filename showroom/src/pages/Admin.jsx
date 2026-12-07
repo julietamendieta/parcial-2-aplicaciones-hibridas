@@ -10,6 +10,13 @@ function Admin(){
     const [appts, setAppts] = useState([]);
     const [editingItem, setEditingItem] = useState(null);
 
+
+    const [newClient, setNewClient] = useState({
+        name: "",
+        email: "",
+        password: "",
+        tel: "",
+    });
     const [newEmployee, setNewEmployee] = useState({
         name: "",
         email: "",
@@ -98,6 +105,38 @@ function Admin(){
         setTab(nextTab);
     }
 
+    async function handleCreateClient(e){
+        e.preventDefault();
+        setFeedback("");
+
+        try{
+            const res = await privateFetch(endpointUsers, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    ...newClient,
+                    role: "client",
+                }),
+            });
+
+            const createdId = res?.data?._id ?? res?.data?.id ?? res?.id ?? res?.user?._id;
+            const created = res?.data
+                ? { ...res.data, _id: res.data._id ?? createdId }
+                : {
+                    ...newClient,
+                    role: "client",
+                    ...(createdId ? { _id: createdId } : {})
+                };
+
+            setUsers((prev) => [...prev, created]);
+            setNewClient({ name: "", email: "", password: "", tel: "" });
+            setFeedback("Cliente creado correctamente.");
+        }catch(error){
+            console.log(error);
+            setFeedback(error.message || "Error al crear el cliente.");
+        }
+    }
+
     async function handleCreateEmployee(e){
         e.preventDefault();
         setFeedback("");
@@ -112,7 +151,15 @@ function Admin(){
                 }),
             });
 
-            const created = res?.data ?? { ...newEmployee, role: "employee" };
+            const createdId = res?.data?._id ?? res?.data?.id ?? res?.id ?? res?.user?._id;
+            const created = res?.data
+                ? { ...res.data, _id: res.data._id ?? createdId }
+                : {
+                    ...newEmployee,
+                    role: "employee",
+                    ...(createdId ? { _id: createdId } : {})
+                };
+
             setUsers((prev) => [...prev, created]);
             setNewEmployee({ name: "", email: "", password: "", tel: "" });
             setFeedback("Empleado creado correctamente.");
@@ -133,9 +180,17 @@ function Admin(){
                 body: JSON.stringify(newLocation),
             });
 
-            const created = res?.data ?? newLocation;
+            
+            const createdId = res?.data?._id ?? res?.data?.id ?? res?.id ?? res?.location?._id;
+            const created = res?.data
+                ? { ...res.data, _id: res.data._id ?? createdId }
+                : {
+                    ...newLocation,
+                    ...(createdId ? { _id: createdId } : {})
+                };
+
             setLocations((prev) => [...prev, created]);
-            setNewLocation({ name: "", address: "" });
+            setNewLocation({ name: "", address: "", time: "" });
             setFeedback("Locación creada correctamente.");
         }catch(error){
             console.log(error);
@@ -154,9 +209,16 @@ function Admin(){
                 body: JSON.stringify(newService),
             });
 
-            const created = res?.data ?? newService;
+            const createdId = res?.data?._id ?? res?.data?.id ?? res?.id ?? res?.service?._id;
+            const created = res?.data
+                ? { ...res.data, _id: res.data._id ?? createdId }
+                : {
+                    ...newService,
+                    ...(createdId ? { _id: createdId } : {})
+                };
+
             setServices((prev) => [...prev, created]);
-            setNewService({ name: "" });
+            setNewService({ name: "", description: "" });
             setFeedback("Servicio creado correctamente.");
         }catch(error){
             console.log(error);
@@ -211,6 +273,7 @@ function Admin(){
             setEditingItem(null);
         }catch(error){
             console.log(error);
+            setFeedback(error.message || "Error al actualizar el elemento.");
         }
     }
 
@@ -229,6 +292,7 @@ function Admin(){
             );
         }catch(error){
             console.log(error);
+            setFeedback(error.message || "Error al eliminar el elemento.");
         }
     }
 
@@ -236,7 +300,7 @@ function Admin(){
     const employees = users.filter((u) => u.role === "employee");
 
     return(
-        <section>
+        <section className="list-container">
             <h1>Panel de Aministración</h1>
 
             <div>
@@ -258,6 +322,41 @@ function Admin(){
             </div>
 
             {feedback && <p>{feedback}</p>}
+
+            {!editingItem && tab === "clients" && (
+                <form onSubmit={handleCreateClient}>
+                    <h3>Nuevo Cliente</h3>
+                    <input
+                        type="text"
+                        value={newClient.name}
+                        onChange={(e) => setNewClient((prev) => ({ ...prev, name: e.target.value }))}
+                        placeholder="Nombre"
+                        required
+                    />
+                    <input
+                        type="email"
+                        value={newClient.email}
+                        onChange={(e) => setNewClient((prev) => ({ ...prev, email: e.target.value }))}
+                        placeholder="Email"
+                        required
+                    />
+                    <input
+                        type="password"
+                        value={newClient.password}
+                        onChange={(e) => setNewClient((prev) => ({ ...prev, password: e.target.value }))}
+                        placeholder="Contraseña"
+                        required
+                    />
+                    <input
+                        type="text"
+                        value={newClient.tel}
+                        onChange={(e) => setNewClient((prev) => ({ ...prev, tel: e.target.value }))}
+                        placeholder="Teléfono"
+                        required
+                    />
+                    <button type="submit">Crear cliente</button>
+                </form>
+            )}
 
             {!editingItem && tab === "employees" && (
                 <form onSubmit={handleCreateEmployee}>
@@ -311,6 +410,13 @@ function Admin(){
                         placeholder="Dirección"
                         required
                     />
+                    <input
+                        type="text"
+                        value={newLocation.time}
+                        onChange={(e) => setNewLocation((prev) => ({ ...prev, time: e.target.value }))}
+                        placeholder="Hora"
+                        required
+                    />
                     <button type="submit">Crear locación</button>
                 </form>
             )}
@@ -323,6 +429,13 @@ function Admin(){
                         value={newService.name}
                         onChange={(e) => setNewService((prev) => ({ ...prev, name: e.target.value }))}
                         placeholder="Nombre"
+                        required
+                    />
+                    <input
+                        type="text"
+                        value={newService.description}
+                        onChange={(e) => setNewService((prev) => ({ ...prev, description: e.target.value }))}
+                        placeholder="Descripción"
                         required
                     />
                     <button type="submit">Crear servicio</button>
@@ -383,6 +496,13 @@ function Admin(){
                                 placeholder="Dirección"
                                 required
                             />
+                            <input
+                                type="text"
+                                value={editingItem.item.time || ""}
+                                onChange={(e) => handleChangeEdit("time", e.target.value)}
+                                placeholder="Hora"
+                                required
+                            />
                         </>
                     )}
 
@@ -393,6 +513,13 @@ function Admin(){
                                 value={editingItem.item.name || ""}
                                 onChange={(e) => handleChangeEdit("name", e.target.value)}
                                 placeholder="Nombre"
+                                required
+                            />
+                            <input
+                                type="text"
+                                value={editingItem.item.description || ""}
+                                onChange={(e) => handleChangeEdit("description", e.target.value)}
+                                placeholder="Descripción"
                                 required
                             />
                         </>
@@ -466,8 +593,8 @@ function Admin(){
             {tab === "clients" && (
                 <div>
                     <h2>Lista de Clientes</h2>
-                    {clients.map((user) => (
-                        <div key={user._id}>
+                    {clients.map((user, index) => (
+                        <div key={user._id ?? user.id ?? `${user.email}-${index}`}>
                             <p>{user.name}</p>
                             <p>Email: {user.email}</p>
                             <p>Teléfono: {user.tel}</p>
@@ -481,8 +608,8 @@ function Admin(){
             {tab === "employees" && (
                 <div>
                     <h2>Lista de Empleados</h2>
-                    {employees.map((user) => (
-                        <div key={user._id}>
+                    {employees.map((user, index) => (
+                        <div key={user._id ?? user.id ?? `${user.email}-${index}`}>
                             <p>{user.name}</p>
                             <p>Email: {user.email}</p>
                             <p>Teléfono: {user.tel}</p>
@@ -496,10 +623,11 @@ function Admin(){
             {tab === "locations" && (
                 <div>
                     <h2>Lista de Locaciones</h2>
-                    {locations.map((loc) => (
-                        <div key={loc._id}>
+                    {locations.map((loc, index) => (
+                        <div key={loc._id ?? loc.id ?? `${loc.name}-${index}`}>
                             <p>{loc.name}</p>
                             <p>{loc.address}</p>
+                            {loc.time && <p>{loc.time}</p>}
                             <button type="button" onClick={() => handleStartEdit("location", loc)}>Editar</button>
                             <button type="button" onClick={() => handleDelete("location", loc._id)}>Borrar</button>
                         </div>
@@ -510,9 +638,10 @@ function Admin(){
             {tab === "services" && (
                 <div>
                     <h2>Lista de Servicios</h2>
-                    {services.map((srv) => (
-                        <div key={srv._id}>
+                    {services.map((srv, index) => (
+                        <div key={srv._id ?? srv.id ?? `${srv.name}-${index}`}>
                             <p>{srv.name}</p>
+                            {srv.description && <p>{srv.description}</p>}
                             <button type="button" onClick={() => handleStartEdit("service", srv)}>Editar</button>
                             <button type="button" onClick={() => handleDelete("service", srv._id)}>Borrar</button>
                         </div>
@@ -523,7 +652,7 @@ function Admin(){
             {tab === "appointments" && (
                 <div>
                     <h2>Lista de Turnos</h2>
-                    {appts.map((appt) => {
+                    {appts.map((appt, index) => {
                         const fechaFormateada = appt.time
                             ? new Date(appt.time).toLocaleString("es-AR", {
                                 dateStyle: "short",
@@ -552,7 +681,7 @@ function Admin(){
                                 : appt.service;
 
                         return (
-                            <div key={appt._id}>
+                            <div key={appt._id ?? appt.id ?? `appt-${index}`}>
                                 <p>Fecha y hora: {fechaFormateada}</p>
                                 <p>Duración: {appt.duration}</p>
                                 <p>Cliente: {clientLabel || "-"}</p>

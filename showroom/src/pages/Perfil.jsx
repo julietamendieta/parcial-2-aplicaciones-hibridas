@@ -1,9 +1,11 @@
 import { useState, useEffect } from "react";
 import { useAuth } from "../context/AuthContext";
 import { privateFetch } from "../service/api";
+import { useNavigate } from "react-router-dom";
 
 function Profile() {
     const { user, setUser } = useAuth();
+    const navigate = useNavigate();
 
     const [isEditing, setIsEditing] = useState(false);
     const [formData, setFormData] = useState({
@@ -11,6 +13,13 @@ function Profile() {
         email: "",
         tel: "",
     });
+
+    const [isChangingPassword, setIsChangingPassword] = useState(false);
+    const [passwordData, setPasswordData] = useState({
+        newPassword: "",
+        confirmPassword: "",
+    });
+
     const [message, setMessage] = useState("");
     const [error, setError] = useState("");
 
@@ -36,6 +45,14 @@ function Profile() {
         }));
     }
 
+    function handlePasswordChange(e) {
+        const { name, value } = e.target;
+        setPasswordData((prev) => ({
+            ...prev,
+            [name]: value,
+        }));
+    }
+
     function handleCancel() {
         setIsEditing(false);
         setError("");
@@ -47,6 +64,27 @@ function Profile() {
                 tel: user.tel || "",
             });
         }
+    }
+
+    function handleOpenPasswordForm() {
+        setIsEditing(false);
+        setIsChangingPassword(true);
+        setError("");
+        setMessage("");
+        setPasswordData({
+            newPassword: "",
+            confirmPassword: "",
+        });
+    }
+
+    function handleCancelPassword() {
+        setIsChangingPassword(false);
+        setError("");
+        setMessage("");
+        setPasswordData({
+            newPassword: "",
+            confirmPassword: "",
+        });
     }
 
     async function handleSubmit(e) {
@@ -74,6 +112,50 @@ function Profile() {
             setMessage("Datos actualizados correctamente.");
         } catch (err) {
             setError(err.message || "No se pudieron actualizar los datos.");
+        }
+    }
+
+    async function handlePasswordSubmit(e) {
+        e.preventDefault();
+        if (!user) return;
+
+        setError("");
+        setMessage("");
+
+        const trimmedPassword = passwordData.newPassword.trim();
+
+        if (trimmedPassword.length < 6) {
+            setError("La nueva contraseña debe tener al menos 6 caracteres.");
+            return;
+        }
+
+        if (passwordData.newPassword !== passwordData.confirmPassword) {
+            setError("Las contraseñas no coinciden.");
+            return;
+        }
+
+        const userId = user._id || user.id;
+
+        try {
+            await privateFetch(`/api/user/${userId}`, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    name: user.name || formData.name,
+                    email: user.email || formData.email,
+                    tel: user.tel || formData.tel,
+                    password: passwordData.newPassword,
+                }),
+            });
+
+            setIsChangingPassword(false);
+            setPasswordData({
+                newPassword: "",
+                confirmPassword: "",
+            });
+            setMessage("Contraseña actualizada correctamente.");
+        } catch (err) {
+            setError(err.message || "No se pudo actualizar la contraseña.");
         }
     }
 
@@ -109,7 +191,7 @@ function Profile() {
             {message && <p>{message}</p>}
             {error && <p>{error}</p>}
 
-            {!isEditing ? (
+            {!isEditing && !isChangingPassword ? (
                 <>
                     <ul>
                         <li>Nombre: {user?.name}</li>
@@ -117,6 +199,10 @@ function Profile() {
                         <li>Teléfono: {user?.tel}</li>
                         <li>Rol: {roleLabel}</li>
                     </ul>
+
+                    <button className="btn-password" type="button" onClick={handleOpenPasswordForm}>
+                        Cambiar contraseña
+                    </button>
 
                     {user?.role === "client" && (
                         <div>
@@ -126,10 +212,13 @@ function Profile() {
                             <button type="button" onClick={handleToggleAppts}>
                                 {showAppts ? "Ocultar mis turnos" : "Ver mis turnos"}
                             </button>
+                            <button type="button" onClick={() => navigate('/new-appointment')}>
+                                Nuevo turno
+                            </button>
                         </div>
                     )}
                 </>
-            ) : (
+            ) : isEditing ? (
                 <form onSubmit={handleSubmit}>
                     <div>
                         <label htmlFor="name">Nombre</label>
@@ -170,6 +259,41 @@ function Profile() {
                     <div>
                         <button type="submit">Guardar cambios</button>
                         <button type="button" onClick={handleCancel}>
+                            Cancelar
+                        </button>
+                    </div>
+                </form>
+            ) : (
+                <form onSubmit={handlePasswordSubmit}>
+                    <div>
+                        <label htmlFor="newPassword">Nueva contraseña</label>
+                        <input
+                            id="newPassword"
+                            name="newPassword"
+                            type="password"
+                            value={passwordData.newPassword}
+                            onChange={handlePasswordChange}
+                            minLength={6}
+                            required
+                        />
+                    </div>
+
+                    <div>
+                        <label htmlFor="confirmPassword">Confirmar contraseña</label>
+                        <input
+                            id="confirmPassword"
+                            name="confirmPassword"
+                            type="password"
+                            value={passwordData.confirmPassword}
+                            onChange={handlePasswordChange}
+                            minLength={6}
+                            required
+                        />
+                    </div>
+
+                    <div>
+                        <button type="submit">Actualizar contraseña</button>
+                        <button type="button" onClick={handleCancelPassword}>
                             Cancelar
                         </button>
                     </div>

@@ -23,7 +23,7 @@ nav {
 
 /* Enlaces de navegación */
 nav a {
-    color: #e2e8f0;
+    color: #ffffff;
     text-decoration: none;
     font-size: 0.95rem;
     font-weight: 500;
@@ -41,7 +41,7 @@ nav a:hover {
 nav p {
     margin: 0 0 0 0.5rem;
     font-size: 0.9rem;
-    color: #cbd5e1;
+    color: #ffffff;
 }
 
 /* Botón de cerrar sesión */
@@ -190,7 +190,7 @@ nav button:active {
 footer{
     width: 100%;
     text-align: center;
-    margin-top: 30px;
+    margin-top: 200px;
     background-color: var(--color-titulo);
     padding: 20px;
     p{
@@ -198,7 +198,7 @@ footer{
         font-family: Arial, Helvetica, sans-serif;
         font-size: 16px;
     }
-    position: absolute;
+    position: fixed;
     bottom: 0;
 }
 
@@ -252,13 +252,14 @@ footer{
     border-radius: 12px;
     box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
     color: #0f172a;
+    position: relative;
 }
 
 .profile h2 {
     margin: 0 0 1.25rem 0;
     font-size: 1.5rem;
     font-weight: 700;
-    color: #0f172a;
+    color: var(--color-titulo);
     padding-bottom: 0.75rem;
     border-bottom: 1px solid #e2e8f0;
 }
@@ -318,6 +319,22 @@ footer{
 .profile > button:hover {
     background-color: var(--color-primario)
 }
+
+/* Botón Cambiar contraseña */
+.btn-password {
+    background-color: var(--color-primario);
+    position: absolute;
+    top: 1.5rem;
+    right: 1.5rem;
+    border: 1px solid var(--color-primario);
+}
+
+.btn-password:hover {
+    background-color: var(--color-boton) !important;
+    color: var(--color-primario) !important;
+    border: 1px solid var(--color-primario);
+}
+
 
 /* Formulario de edición */
 .profile form {
@@ -413,14 +430,14 @@ section {
     border: 1px solid #e2e8f0;
     border-radius: 12px;
     box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
-    color: #0f172a;
+    color: var(--color-titulo);
 }
 
 section > h1 {
     margin: 0 0 1.25rem 0;
     font-size: 1.75rem;
     font-weight: 700;
-    color: #0f172a;
+    color: var(--color-titulo);
 }
 
 /* Barra de pestañas */
@@ -473,7 +490,7 @@ section > form h3 {
     margin: 0 0 0.25rem 0;
     font-size: 1.15rem;
     font-weight: 700;
-    color: #0f172a;
+    color: var(--color-titulo);
     text-transform: capitalize;
 }
 
@@ -535,10 +552,15 @@ section > div:last-of-type h2 {
     margin: 0 0 1rem 0;
     font-size: 1.35rem;
     font-weight: 700;
-    color: #0f172a;
+    color: var(--color-titulo);
+}
+
+.list-container {
+    margin-bottom: 200px;
 }
 
 /* Tarjetas / ítems de cada entidad */
+
 section > div:last-of-type > div {
     padding: 0.9rem 1rem;
     margin-bottom: 0.75rem;
@@ -602,4 +624,77 @@ section > div:last-of-type > div button:last-of-type:hover {
     section > form button {
         width: 100%;
     }
+}
+
+.locations-page,
+.services-page {
+    max-width: 780px;
+    margin: 2.5rem auto;
+    padding: 2rem;
+    font-family: "Albert Sans", system-ui, -apple-system, sans-serif;
+    color: #1f2937;
+}
+
+.locations-page h1,
+.services-page h1 {
+    margin: 0 0 1.25rem;
+    font-size: 1.6rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--color-titulo);
+}
+
+.locations-page ul,
+.services-page ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1rem;
+}
+
+.locations-page li,
+.services-page li {
+    background-color: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 1.1rem 1.25rem;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+    transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.locations-page li:hover,
+.services-page li:hover {
+    transform: translateY(-2px);
+    border-color: #d1d5db;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.06);
+}
+
+.locations-page li strong,
+.services-page li strong {
+    display: block;
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--color-titulo);
+    margin-bottom: 0.35rem;
+}
+
+.locations-page li p,
+.services-page li p {
+    margin: 0;
+    font-size: 0.92rem;
+    line-height: 1.45;
+    color: #6b7280;
+}
+
+/* Estados de carga, vacío o error */
+.locations-page > p,
+.services-page > p {
+    padding: 1rem 1.25rem;
+    border-radius: 10px;
+    background-color: #f9fafb;
+    border: 1px solid #e5e7eb;
+    color: #4b5563;
+    font-size: 0.95rem;
 }

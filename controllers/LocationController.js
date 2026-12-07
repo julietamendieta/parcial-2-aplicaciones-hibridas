@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import Location from "../models/LocationModel.js";
 import Appointment from "../models/AppointmentModel.js";
 
@@ -72,13 +73,13 @@ class LocationController{
 
     async create(req, res){
         try{
-            const {name, address} = req.body;
+            const {name, address, time} = req.body;
 
-            if( !name || !address){
+            if( !name || !address || !time){
                 return res.status(403).send("Complete todos los campos obligatorios.")
             }
 
-            const location = await Location.create({name, address});
+            const location = await Location.create({name, address, time});
             res.status(201).json({
                 message: 'success',
                 data: location
@@ -94,12 +95,12 @@ class LocationController{
     async update(req, res){
         try{
             const id = req.params.id;
-            const {name, address} = req.body;
+            const {name, address, time} = req.body;
 
-            if( !name || !address){
+            if( !name || !address || !time){
                 return res.status(403).send("Complete todos los campos obligatorios.")
             }
-            const location = await Location.findByIdAndUpdate(id, {name, address}, {new: true, runValidators: true});
+            const location = await Location.findByIdAndUpdate(id, {name, address, time}, {new: true, runValidators: true});
 
             res.json({
                 message: 'success',

@@ -19,6 +19,8 @@ function Nav(){
                 <>
                     <Link to='/'>Inicio</Link>
                     <Link to='/perfil'>Mi Perfil</Link>
+                    <Link to='/services'>Servicios</Link>
+                    <Link to='/locations'>Locales</Link>
 
                     {
                         user?.role=='admin' && (<Link to='/admin'>Panel de Administrador</Link>)

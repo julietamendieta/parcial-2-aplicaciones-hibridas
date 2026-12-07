@@ -9,6 +9,10 @@ const LocationSchema = new mongoose.Schema({
         type: String,
         required: true
     },
+    time: {
+        type: String,
+        required: true
+    },
 });
 
 const Location = mongoose.model('location', LocationSchema);
