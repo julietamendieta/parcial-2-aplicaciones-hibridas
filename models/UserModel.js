@@ -28,9 +28,14 @@ const UserSchema = new Schema({
         required: true
     },
     role:{
-            type: String,
-            enum: ['client', 'employee', 'admin'],
-            default: 'client'
+        type: String,
+        enum: ['client', 'employee', 'admin'],
+        default: 'client'
+    },
+    location: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "location",
+        default: null
     }
 });
 

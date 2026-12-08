@@ -1,10 +1,14 @@
 import { useState, useEffect } from "react";
 import { privateFetch } from "../service/api";
+import { useNavigate } from "react-router-dom";
+import {useAuth} from "../context/AuthContext";
 
 function LocationsPage() {
     const [locations, setLocations] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
+    const navigate = useNavigate();
+    const {user} = useAuth();
 
     useEffect(() => {
         let active = true;
@@ -55,6 +59,13 @@ function LocationsPage() {
                             <strong>{location.name}</strong>
                             {location.address && <p>{location.address}</p>}
                             {location.time && <p>{location.time}</p>}
+                            {user?.role === "client" && (
+                                <button onClick={() => navigate('/new-appointment' , {
+                                    state: { selectedLocationId: location._id ?? location.id },
+                                })}>
+                                    Reservar
+                                </button>
+                            )}
                         </li>
                     ))}
                 </ul>

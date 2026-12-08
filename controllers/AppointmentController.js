@@ -71,7 +71,7 @@ class AppointmentController{
                 })
             }
 
-            if (duration <= 1 || duration > 4) {
+            if (duration < 1 || duration > 4) {
                 return res.status(400).json({
                     message: 'La duración debe ser de 1 hora como mínimo y de 4 horas como máximo.'
                 });

@@ -6,7 +6,8 @@ import bcrypt from 'bcrypt';
 class UserController{
     async getAll(req, res){
         try{
-            const users = await User.find().select('name email tel role');
+            const users = await User.find().select('name email tel role')
+            .populate('location', 'name address time');
 
             res.json({
                 message: 'success',
@@ -23,8 +24,9 @@ class UserController{
     async getById(req, res){
         try{
             const id = req.params.id;
-            const user = await User.findById(id).select('name email tel role');
-            
+            const user = await User.findById(id).select('name email tel role')
+            .populate('location', 'name address time');
+
             if(!user){
                 return res.status(404).json({
                     message: 'No encontrado.',
@@ -107,10 +109,12 @@ class UserController{
     async create(req, res){
         try{
             const {body} = req;
-            const {name, email, password, tel, role} = body;
+            const {name, email, password, tel, role, location} = body;
 
             if( !name || !email || !password || !tel){
-                return res.status(403).send("Complete todos los campos obligatorios.")
+                return res.status(403).json({
+                    message: "Complete todos los campos obligatorios."
+                })
             }
 
             const existingUser = await User.findOne({ email });
@@ -120,18 +124,26 @@ class UserController{
                 });
             }
 
+            const assignedRole = role || 'client';
+            const locationValue =
+                assignedRole === 'employee' && location && mongoose.Types.ObjectId.isValid(location)
+                    ? location
+                    : null;
+
             const passwordHash = await bcrypt.hash(password, 10);
             const newUser = await User.create({
                 name,
                 email,
                 password: passwordHash,
                 tel,
-                role
+                role: assignedRole,
+                location: locationValue
             })
             newUser.save();
             const id = newUser._id;
             res.json({
-                message: `Usuario registrado con el ID: ${id}`
+                message: `Usuario registrado con el ID: ${id}`,
+                data: newUser
             })
         }catch(error){
             res.status(500).json({
@@ -142,7 +154,8 @@ class UserController{
 
     async getEmployees(req, res) {
         try {
-            const employees = await User.find({ role: 'employee' }).select('name role');
+            const employees = await User.find({ role: 'employee' }).select('name role location')
+            .populate('location', 'name address time');
 
             return res.json({
                 message: 'success',

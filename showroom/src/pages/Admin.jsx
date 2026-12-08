@@ -22,6 +22,7 @@ function Admin(){
         email: "",
         password: "",
         tel: "",
+        location: "",
     });
     const [newLocation, setNewLocation] = useState({
         name: "",
@@ -99,6 +100,13 @@ function Admin(){
         if(type === "appointment") setAppts(callback);
     }
 
+    function getLocationName(locValue){
+        if(!locValue) return "Sin locación asignada";
+        if(typeof locValue === "object") return locValue.name || "Sin locación asignada";
+        const found = locations.find((l) => (l._id ?? l.id) === locValue);
+        return found?.name || "Sin locación asignada";
+    }
+
     function handleSwitchTab(nextTab){
         setEditingItem(null);
         setFeedback("");
@@ -148,6 +156,7 @@ function Admin(){
                 body: JSON.stringify({
                     ...newEmployee,
                     role: "employee",
+                    location: newEmployee.location || null,
                 }),
             });
 
@@ -157,11 +166,12 @@ function Admin(){
                 : {
                     ...newEmployee,
                     role: "employee",
+                    location: newEmployee.location || null,
                     ...(createdId ? { _id: createdId } : {})
                 };
 
             setUsers((prev) => [...prev, created]);
-            setNewEmployee({ name: "", email: "", password: "", tel: "" });
+            setNewEmployee({ name: "", email: "", password: "", tel: "", location: "" });
             setFeedback("Empleado creado correctamente.");
         }catch(error){
             console.log(error);
@@ -227,8 +237,10 @@ function Admin(){
     }
 
     function handleStartEdit(type, item){
-        const prepared = type === "appointment"
-            ? {
+        let prepared;
+
+        if(type === "appointment"){
+            prepared = {
                 _id: item._id,
                 time: item.time ? new Date(item.time).toISOString().slice(0, 16) : "",
                 duration: item.duration ?? "",
@@ -236,8 +248,15 @@ function Admin(){
                 employee: item.employee?._id ?? item.employee ?? "",
                 location: item.location?._id ?? item.location ?? "",
                 service: item.service?._id ?? item.service ?? "",
-            }
-            : { ...item };
+            };
+        } else if(type === "user"){
+            prepared = {
+                ...item,
+                location: item.location?._id ?? item.location ?? "",
+            };
+        } else {
+            prepared = { ...item };
+        }
 
         setEditingItem({ type, item: prepared });
     }
@@ -258,14 +277,20 @@ function Admin(){
 
         const { type, item } = editingItem;
         const endpoint = getEndpointByType(type);
+        const bodyToSend = type === "user"
+            ? {
+                ...item,
+                location: item.role === "employee" ? (item.location || null) : null,
+            }
+            : item;
 
         try{
             const res = await privateFetch(`${endpoint}/${item._id}`, {
                 method: "PUT",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(item)
+                body: JSON.stringify(bodyToSend)
             });
-            const updated = res?.data ?? item;
+            const updated = res?.data ?? bodyToSend;
 
             updateStateList(type, (prev) =>
                 prev.map((el) => (el._id === item._id ? updated : el))
@@ -389,6 +414,17 @@ function Admin(){
                         placeholder="Teléfono"
                         required
                     />
+                    <select
+                        value={newEmployee.location}
+                        onChange={(e) => setNewEmployee((prev) => ({ ...prev, location: e.target.value }))}
+                    >
+                        <option value="">Sin locación asignada</option>
+                        {locations.map((loc) => (
+                            <option key={loc._id ?? loc.id} value={loc._id ?? loc.id}>
+                                {loc.name}
+                            </option>
+                        ))}
+                    </select>
                     <button type="submit">Crear empleado</button>
                 </form>
             )}
@@ -477,6 +513,20 @@ function Admin(){
                                 <option value="employee">employee</option>
                                 <option value="admin">admin</option>
                             </select>
+
+                            {editingItem.item.role === "employee" && (
+                                <select
+                                    value={editingItem.item.location || ""}
+                                    onChange={(e) => handleChangeEdit("location", e.target.value)}
+                                >
+                                    <option value="">Sin locación asignada</option>
+                                    {locations.map((loc) => (
+                                        <option key={loc._id ?? loc.id} value={loc._id ?? loc.id}>
+                                            {loc.name}
+                                        </option>
+                                    ))}
+                                </select>
+                            )}
                         </>
                     )}
 
@@ -613,6 +663,7 @@ function Admin(){
                             <p>{user.name}</p>
                             <p>Email: {user.email}</p>
                             <p>Teléfono: {user.tel}</p>
+                            <p>Locación: {getLocationName(user.location)}</p>
                             <button type="button" onClick={() => handleStartEdit("user", user)}>Editar</button>
                             <button type="button" onClick={() => handleDelete("user", user._id)}>Borrar</button>
                         </div>
