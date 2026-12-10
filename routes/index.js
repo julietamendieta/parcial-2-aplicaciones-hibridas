@@ -1,5 +1,5 @@
 import appointmentsRouter from './appointmentsRouter.js';
-import userRouter from './UserRouter.js';
+import userRouter from './userRouter.js';
 import authRouter from './authRouter.js';
 import servicesRouter from './servicesRouter.js';
 import locationsRouter from './locationsRouter.js';
